@@ -14,7 +14,7 @@ export default function HomePage() {
           </div>
           <h1 className="text-5xl font-bold text-gray-900 mb-4">Sistema de Cafetería Escolar</h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-8">
-            Gestiona los alimentos de tus hijos de forma segura con tecnología blockchain
+            Gestiona los alimentos de tus hijos de forma segura con tecnología blockchain descentralizada
           </p>
           <div className="flex gap-4 justify-center">
             <Button asChild size="lg" className="bg-primary hover:bg-primary-dark">
