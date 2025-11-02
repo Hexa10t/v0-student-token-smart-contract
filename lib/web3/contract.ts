@@ -18,16 +18,23 @@ export const MXNB_ABI = [
   "event OrderCompleted(uint256 indexed orderId, address indexed student, address indexed cafeteria, uint256 timestamp)",
 ]
 
-// Contract address (replace with your deployed contract address)
-export const MXNB_CONTRACT_ADDRESS =
-  process.env.NEXT_PUBLIC_MXNB_CONTRACT_ADDRESS || "0x0000000000000000000000000000000000000000"
+export function getContractAddress(): string {
+  const network = process.env.NEXT_PUBLIC_NETWORK || "testnet"
+
+  if (network === "mainnet") {
+    return process.env.NEXT_PUBLIC_MXNB_CONTRACT_ADDRESS_MAINNET || "0x0000000000000000000000000000000000000000"
+  }
+
+  return process.env.NEXT_PUBLIC_MXNB_CONTRACT_ADDRESS_TESTINET || "0x0000000000000000000000000000000000000000"
+}
+
+export const MXNB_CONTRACT_ADDRESS = getContractAddress()
 
 // Get provider (read-only)
 export function getProvider() {
   if (typeof window === "undefined") return null
 
-  // Use Infura, Alchemy, or your preferred RPC provider
-  const rpcUrl = process.env.NEXT_PUBLIC_RPC_URL || "https://polygon-mumbai.g.alchemy.com/v2/your-api-key"
+  const rpcUrl = process.env.NEXT_PUBLIC_RPC_URL || "https://rpc.sepolia.org"
   return new ethers.JsonRpcProvider(rpcUrl)
 }
 
@@ -134,4 +141,16 @@ export async function getStudentInfo(studentAddress: string) {
 // Helper: Format MXNB amount
 export function formatMXNB(amount: string): string {
   return `$${Number.parseFloat(amount).toFixed(2)} MXN`
+}
+
+export function isWeb3Available(): boolean {
+  return typeof window !== "undefined" && !!window.ethereum
+}
+
+export function getNetworkInfo() {
+  return {
+    network: process.env.NEXT_PUBLIC_NETWORK || "testnet",
+    contractAddress: getContractAddress(),
+    rpcUrl: process.env.NEXT_PUBLIC_RPC_URL || "https://rpc.sepolia.org",
+  }
 }

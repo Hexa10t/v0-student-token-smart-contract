@@ -17,10 +17,29 @@ export default async function DashboardPage() {
   }
 
   // Get user profile
-  const { data: profile } = await supabase.from("users").select("*").eq("id", user.id).single()
+  let { data: profile } = await supabase.from("users").select("*").eq("id", user.id).single()
 
   if (!profile) {
-    redirect("/auth/login")
+    const fullName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Usuario"
+    const role = user.user_metadata?.role || "PARENT"
+
+    const { data: newProfile, error: insertError } = await supabase
+      .from("users")
+      .insert({
+        id: user.id,
+        email: user.email!,
+        full_name: fullName,
+        role: role,
+      })
+      .select()
+      .single()
+
+    if (insertError) {
+      console.error("[v0] Error creating profile:", insertError)
+      redirect("/auth/login")
+    }
+
+    profile = newProfile
   }
 
   // Get students if parent
@@ -95,21 +114,21 @@ export default async function DashboardPage() {
 
             {/* Quick Actions */}
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Button asChild className="h-24 bg-primary hover:bg-primary-dark">
+              <Button asChild className="h-24 bg-primary hover:bg-primary/90 text-primary-foreground">
                 <Link href="/students" className="flex flex-col items-center gap-2">
                   <Users className="w-6 h-6" />
                   <span>Mis Hijos</span>
                 </Link>
               </Button>
 
-              <Button asChild className="h-24 bg-secondary hover:bg-secondary-dark">
+              <Button asChild className="h-24 bg-secondary hover:bg-secondary/90 text-secondary-foreground">
                 <Link href="/menu" className="flex flex-col items-center gap-2">
                   <UtensilsCrossed className="w-6 h-6" />
                   <span>Ver Menú</span>
                 </Link>
               </Button>
 
-              <Button asChild className="h-24 bg-pos-primary hover:bg-pos-dark">
+              <Button asChild className="h-24 bg-[#1976d2] hover:bg-[#1565c0] text-white">
                 <Link href="/orders" className="flex flex-col items-center gap-2">
                   <History className="w-6 h-6" />
                   <span>Mis Pedidos</span>
@@ -171,7 +190,7 @@ export default async function DashboardPage() {
         {profile.role === "EMPLOYEE" && (
           <div className="space-y-6">
             <div className="grid md:grid-cols-2 gap-6">
-              <Button asChild className="h-32 bg-pos-primary hover:bg-pos-dark text-lg">
+              <Button asChild className="h-32 bg-[#1976d2] hover:bg-[#1565c0] text-white text-lg">
                 <Link href="/pos" className="flex flex-col items-center gap-3">
                   <UtensilsCrossed className="w-10 h-10" />
                   <span>Punto de Venta</span>
@@ -199,21 +218,21 @@ export default async function DashboardPage() {
         {profile.role === "ADMIN" && (
           <div className="space-y-6">
             <div className="grid md:grid-cols-3 gap-6">
-              <Button asChild className="h-32 bg-primary hover:bg-primary-dark">
+              <Button asChild className="h-32 bg-primary hover:bg-primary/90 text-primary-foreground">
                 <Link href="/admin/menus" className="flex flex-col items-center gap-3">
                   <UtensilsCrossed className="w-10 h-10" />
                   <span>Gestionar Menús</span>
                 </Link>
               </Button>
 
-              <Button asChild className="h-32 bg-secondary hover:bg-secondary-dark">
+              <Button asChild className="h-32 bg-secondary hover:bg-secondary/90 text-secondary-foreground">
                 <Link href="/admin/users" className="flex flex-col items-center gap-3">
                   <Users className="w-10 h-10" />
                   <span>Usuarios</span>
                 </Link>
               </Button>
 
-              <Button asChild className="h-32 bg-pos-primary hover:bg-pos-dark">
+              <Button asChild className="h-32 bg-[#1976d2] hover:bg-[#1565c0] text-white">
                 <Link href="/admin/reports" className="flex flex-col items-center gap-3">
                   <History className="w-10 h-10" />
                   <span>Reportes</span>
