@@ -12,12 +12,12 @@ export default async function DashboardPage() {
     data: { user },
     error: authError,
   } = await supabase.auth.getUser()
+
   if (authError || !user) {
     redirect("/auth/login")
   }
 
-  // Get user profile
-  let { data: profile } = await supabase.from("users").select("*").eq("id", user.id).single()
+  let { data: profile, error: profileError } = await supabase.from("users").select("*").eq("id", user.id).maybeSingle()
 
   if (!profile) {
     const fullName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Usuario"
@@ -36,7 +36,24 @@ export default async function DashboardPage() {
 
     if (insertError) {
       console.error("[v0] Error creating profile:", insertError)
-      redirect("/auth/login")
+      return (
+        <div className="min-h-screen bg-gradient-to-b from-red-50 to-white flex items-center justify-center">
+          <Card className="max-w-md">
+            <CardHeader>
+              <CardTitle>Error al crear perfil</CardTitle>
+              <CardDescription>
+                No se pudo crear tu perfil de usuario. Por favor contacta al administrador.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground">Error: {insertError.message}</p>
+              <Button asChild className="w-full">
+                <Link href="/api/auth/logout">Cerrar Sesión</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      )
     }
 
     profile = newProfile
